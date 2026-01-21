@@ -84,6 +84,24 @@ document.addEventListener('DOMContentLoaded', () => {
     toggle();
     toggle();
 
+    // --- Modal & Highlight Styles ---
+    const styleSheet = document.createElement("style");
+    styleSheet.innerText = `
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        .animate-spin { animation: spin 1s linear infinite; }
+        
+        @keyframes highlightFade {
+            0% { border-color: #0071b2; box-shadow: 0 0 8px rgba(0,113,178,0.6); }
+            100% { border-color: inherit; box-shadow: none; }
+        }
+        .ai-updated-field {
+            animation: highlightFade 0.5s ease-out forwards;
+            border-width: 1px;
+            border-style: solid;
+        }
+    `;
+    document.head.appendChild(styleSheet);
+
     // --- Modal Creation ---
     const modalOverlay = document.createElement('div');
     Object.assign(modalOverlay.style, {
@@ -119,18 +137,30 @@ document.addEventListener('DOMContentLoaded', () => {
         <div style="font-size: 16px; color: #333; font-weight: bold;">Filling in fields with AI...</div>
     `;
 
-    const styleSheet = document.createElement("style");
-    styleSheet.innerText = `
-        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-        .animate-spin { animation: spin 1s linear infinite; }
-    `;
-    document.head.appendChild(styleSheet);
-
-    modalOverlay.appendChild(modalBox);
     document.body.appendChild(modalOverlay);
+    modalOverlay.appendChild(modalBox);
 
     const showModal = () => modalOverlay.style.display = 'flex';
     const hideModal = () => modalOverlay.style.display = 'none';
+
+    // Helper to trigger the fade animation on elements
+    const flashFields = (selectors) => {
+        selectors.forEach(selector => {
+            const el = document.querySelector(selector);
+            if (el) {
+                // Remove class if it exists to restart animation
+                el.classList.remove('ai-updated-field');
+                // Trigger reflow
+                void el.offsetWidth;
+                el.classList.add('ai-updated-field');
+                
+                // Clean up class after animation is done
+                setTimeout(() => {
+                    el.classList.remove('ai-updated-field');
+                }, 600);
+            }
+        });
+    };
 
     var updateTitle = (text) => {
         var titleField = document.querySelector('#Form_EditForm_Title');
@@ -218,16 +248,27 @@ document.addEventListener('DOMContentLoaded', () => {
             if (currentEntryIndex === null) return;
             
             showModal();
-            // Updated timer to be between 1.5 and 3 seconds
             const delay = Math.floor(Math.random() * (3000 - 1500 + 1)) + 1500;
             
             setTimeout(() => {
                 const entry = sampleData[currentEntryIndex];
+                
+                // Perform updates
                 updateTitle(entry.title);
                 updateNavTitle(entry.navTitle);
                 updateMetaDesc(entry.metaDesc);
                 updateMetaTags(entry.metaTags);
+                
                 hideModal();
+                
+                // Trigger the blue border flash on the updated fields
+                flashFields([
+                    '#Form_EditForm_Title',
+                    '#Form_EditForm_MenuTitle',
+                    '#Form_EditForm_MetaDescription',
+                    '#Form_EditForm_ExtraMeta'
+                ]);
+                
                 console.log(`AI Sync complete for index: ${currentEntryIndex}`);
             }, delay);
         });

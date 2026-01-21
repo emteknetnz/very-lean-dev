@@ -38,7 +38,7 @@ Use a combination of manual JS coding to get you started to save some basic oper
     };
 ```
 
-Once you have something crude, then add your script to Gemini web-chat canvas tool and vibe code the rest.
+Once you have something crude, then add your script to Gemini web-chat canvas tool and vibe code the rest (I used it on the "thinking" setting which is probably Gemini Flash 3 with thinking on)
 
 ### Deployment
 
